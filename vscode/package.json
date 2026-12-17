@@ -1,0 +1,82 @@
+{
+  "name": "review-together",
+  "displayName": "Review Together",
+  "description": "Walk a pull request with Claude in native diff editors: the /review-together route, Claude's notes and a thread per step as VS Code comments.",
+  "version": "0.1.0",
+  "publisher": "daniglez",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/DaniGlez/review-together" },
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Other"],
+  "main": "./extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        { "id": "reviewTogether", "title": "Review Together", "icon": "media/icon.svg" }
+      ]
+    },
+    "views": {
+      "reviewTogether": [
+        { "id": "reviewTogether.steps", "name": "Tour" }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "reviewTogether.steps",
+        "contents": "No tour is being served.\nRun /review-together in Claude Code and choose the VS Code display; the tour appears here when its server starts.",
+        "when": "!reviewTogether.active"
+      },
+      {
+        "view": "reviewTogether.steps",
+        "contents": "Connected. Claude is still planning the route…",
+        "when": "reviewTogether.active && !reviewTogether.hasPlan"
+      }
+    ],
+    "commands": [
+      { "command": "reviewTogether.next", "title": "Next Step", "category": "Review Together", "icon": "$(arrow-right)" },
+      { "command": "reviewTogether.back", "title": "Previous Step", "category": "Review Together", "icon": "$(arrow-left)" },
+      { "command": "reviewTogether.overview", "title": "Open Overview", "category": "Review Together", "icon": "$(book)" },
+      { "command": "reviewTogether.openBrowser", "title": "Open the Tour in the Browser", "category": "Review Together", "icon": "$(globe)" },
+      { "command": "reviewTogether.refresh", "title": "Reload the Tour", "category": "Review Together", "icon": "$(refresh)" },
+      { "command": "reviewTogether.goto", "title": "Go to Step", "category": "Review Together" },
+      { "command": "reviewTogether.send", "title": "Send to Claude", "category": "Review Together" },
+      { "command": "reviewTogether.cancelThread", "title": "Cancel", "category": "Review Together" }
+    ],
+    "keybindings": [
+      { "command": "reviewTogether.next", "key": "alt+n", "when": "reviewTogether.active" },
+      { "command": "reviewTogether.back", "key": "alt+p", "when": "reviewTogether.active" }
+    ],
+    "menus": {
+      "view/title": [
+        { "command": "reviewTogether.back", "when": "view == reviewTogether.steps", "group": "navigation@1" },
+        { "command": "reviewTogether.next", "when": "view == reviewTogether.steps", "group": "navigation@2" },
+        { "command": "reviewTogether.overview", "when": "view == reviewTogether.steps", "group": "navigation@3" },
+        { "command": "reviewTogether.openBrowser", "when": "view == reviewTogether.steps", "group": "navigation@4" },
+        { "command": "reviewTogether.refresh", "when": "view == reviewTogether.steps", "group": "navigation@5" }
+      ],
+      "comments/commentThread/context": [
+        { "command": "reviewTogether.send", "group": "inline@1", "when": "commentController == review-together" },
+        { "command": "reviewTogether.cancelThread", "group": "inline@2", "when": "commentController == review-together && commentThreadIsEmpty" }
+      ],
+      "commandPalette": [
+        { "command": "reviewTogether.goto", "when": "false" },
+        { "command": "reviewTogether.send", "when": "false" },
+        { "command": "reviewTogether.cancelThread", "when": "false" }
+      ]
+    },
+    "configuration": {
+      "title": "Review Together",
+      "properties": {
+        "reviewTogether.followCurrent": {
+          "type": "boolean", "default": true,
+          "description": "Open the step the tour moved to when it moves elsewhere (the browser page, or Claude running `show`)."
+        },
+        "reviewTogether.cacheDir": {
+          "type": "string", "default": "",
+          "description": "Where tour.py keeps its tours. Empty: $REVIEW_TOGETHER_CACHE, else ~/.cache/review-together."
+        }
+      }
+    }
+  }
+}
