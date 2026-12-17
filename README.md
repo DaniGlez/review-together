@@ -22,6 +22,16 @@ A background `/code-review` runs while you walk; its findings are verified and r
 
 If you're doing remote development, you might want to forward the browser view or something like that.
 
+### Supported languages
+
+How code is rendered depends on the display:
+
+- **Terminal:** plain diff text, no highlighting.
+- **VS Code:** your editor's own syntax highlighting, so whatever languages your VS Code setup supports.
+- **Browser:** a small built-in highlighter in `scripts/tour.py` (stdlib only, works offline) that colours keywords, strings, comments, numbers and macros for **Julia** (`.jl`), **Python** (`.py`) and **TOML** (`.toml`). Files in other languages are shown as plain text: every changed line is still there, just without colours.
+
+These are the languages I happen to work in, so please tailor it to yours. Adding a language takes two edits in the "syntax highlighting" section of `scripts/tour.py`: map its file extension to a name in `_LANG` and list its keywords under that name in `_KW`. The tokenizer (`_TOK`) assumes `#` comments, so languages with `//` or `--` comments need a small tweak there too. Similarly, `DATA_EXT` and `TABLE_EXT` decide which files `analyze` suggests summarising as data rather than walking line by line; they include a couple of formats from my own field (`.gfc`, `.sp3`), so swap in whatever your repositories are full of.
+
 ## Install (for Claude)
 
 ```bash
